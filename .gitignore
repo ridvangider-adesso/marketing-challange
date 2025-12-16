@@ -9,6 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
-.ruff_cache
+.ruff_cache/
+.pytest_cache/
 
 product_sales.db
+
+.vscode/
