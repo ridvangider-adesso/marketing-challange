@@ -1,5 +1,6 @@
 from abc import ABC
 import logging
+from typing import Any
 
 from db_session import DBSession
 
@@ -11,10 +12,11 @@ class Pipeline(ABC):
     """
     name: str
     consumes: list[str]
-    produces: list[str]
+    produces: dict[str, list[tuple[str, str]]]
 
     def __init__(self, session: DBSession):
         self.session = session
+        self.logger = None
 
     def set_logger(self):
         self.logger = logging.getLogger(self.name)
@@ -25,7 +27,7 @@ class Pipeline(ABC):
         """
         pass
 
-    def data_quality_check(self) -> list[tuple[bool, str | None]]:
+    def data_quality_check(self) -> dict[str, Any]:
         """
         Run data quality checks.
         First item in the tuple represent test success, 
@@ -35,3 +37,31 @@ class Pipeline(ABC):
         :rtype: list[tuple[bool, str | None]]
         """
         pass
+
+    def execute_end2end(self) -> dict[str, Any]:
+        """
+        Execute the pipeline end-to-end: run the pipeline and then run data quality checks
+        """
+        if not self.logger:
+            self.set_logger()
+
+        for input in self.consumes:
+            table_exists = self.session.check_table_exists(input)
+            if not table_exists:
+                raise RuntimeError(f"Input table {input} does not exist")
+
+        for output, columns in self.produces.items():
+            table_exists = self.session.check_table_exists(output)
+            if not table_exists:
+                self.logger.info(f"Output table {output} does not exist, creating it")
+                self.session.create_table(output, columns)
+
+        self.run()
+        dq_results = self.data_quality_check()
+        for check, result in dq_results.items():
+            if not result["success"]:
+                self.logger.error(f"Data quality check '{check}' failed: {result['details']}")
+            else:
+                self.logger.info(f"Data quality check '{check}' passed")
+
+        return dq_results
