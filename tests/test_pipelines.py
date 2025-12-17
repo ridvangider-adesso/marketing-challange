@@ -12,9 +12,7 @@ def session(db_path: str) -> DBSession:
 
 def test_revenue(session: DBSession):
     revenue_pipeline = Revenue(session)
-    revenue_pipeline.set_logger()
-    revenue_pipeline.run()
-    results = revenue_pipeline.data_quality_check()
+    results = revenue_pipeline.execute_end2end()
 
-    for result in results:
-        assert result[0] == True
+    for _, result in results.items():
+        assert result["success"] == True

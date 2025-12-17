@@ -1,3 +1,4 @@
+from typing import Any
 from base_pipeline import Pipeline
 import data_quality as dq
 
@@ -9,22 +10,11 @@ class Revenue(Pipeline):
     """
     name = "pl-revenue"
     consumes = ["product", "sales"]
-    produces = ["revenue"]
+    produces = {
+        "revenue": [("sku_id", "TEXT"), ("date_id", "DATE"), ("price", "REAL"), ("sales", "INT"), ("revenue", "REAL")]
+    }
 
     def run(self):
-        output_exists = self.session.check_table_exists(OUTPUT_TBL)
-
-        if not output_exists:
-            create_stmt = """
-    CREATE TABLE revenue (
-    sku_id TEXT,
-    date_id DATE,
-    price REAL,
-    sales INT,
-    revenue REAL
-    )"""
-            self.session.cursor.execute(create_stmt)
-
         delete_stmt = "DELETE FROM revenue"
         self.session.cursor.execute(delete_stmt)
 
@@ -49,23 +39,54 @@ left join product p on a.sku_id = p.sku_id
 """
         self.session.cursor.execute(query)
 
-    def data_quality_check(self):
-        results = []
+    def data_quality_check(self) -> dict[str, Any]:
+        results = {}
 
         table_exists = self.session.check_table_exists(OUTPUT_TBL)
         if not table_exists:
-            results.append((False, f"Table {OUTPUT_TBL} does not exist"))
+            results["table_exists"] = {
+                "success": False,
+                "details": f"Table {OUTPUT_TBL} does not exist"
+            }
+        else:
+            results["table_exists"] = {
+                "success": True,
+                "details": None
+            }
         
         row_count = dq.row_count(self.session, OUTPUT_TBL)
         if row_count == 0:
-            results.append((False, f"Table {OUTPUT_TBL} is empty"))
+            results["row_count"] = {
+                "success": False,
+                "details": f"Table {OUTPUT_TBL} is empty"
+            }
+        else:
+            results["row_count"] = {
+                "success": True,
+                "details": row_count
+            }
 
         sku_id_nulls = dq.null_count(self.session, OUTPUT_TBL, ["sku_id"])
         if sku_id_nulls > 0:
-            results.append((False, f"Table {OUTPUT_TBL} has {sku_id_nulls} nulls in sku_id column"))
-
+            results["sku_id_nulls"] = {
+                "success": False,
+                "details": f"Table {OUTPUT_TBL} has {sku_id_nulls} nulls in sku_id column"
+            }
+        else:
+            results["sku_id_nulls"] = {
+                "success": True,
+                "details": None
+            }
+        
         date_id_nulls = dq.null_count(self.session, OUTPUT_TBL, ["date_id"])
         if date_id_nulls > 0:
-            results.append((False, f"Table {OUTPUT_TBL} has {date_id_nulls} nulls in date_id column"))
-
+            results["date_id_nulls"] = {
+                "success": False,
+                "details": f"Table {OUTPUT_TBL} has {date_id_nulls} nulls in date_id column"
+            }
+        else:
+            results["date_id_nulls"] = {
+                "success": True,
+                "details": None
+            }
         return results
