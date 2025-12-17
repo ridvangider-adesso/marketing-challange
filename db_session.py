@@ -48,8 +48,6 @@ class DBSession:
         """
         Check if a table exists in the SQLite db
         
-        :param cursor: Cursor to the SQLite DB
-        :type cursor: sqlite3.Cursor
         :param tatable_name: Name of the table to be checked
         :type table_name: str
         :return: True if table exists. False, otherwise
@@ -66,11 +64,9 @@ class DBSession:
         """
         Get the schema of a table
         
-        :param cursor: Cursor to the SQLite DB
-        :type cur: sqlite3.Cursor
         :param table_name: Name of the table to be checked
         :type table_name: str
-        :return: Description
+        :return: List of tuples representing the schema of the table
         :rtype: list[tuple]
         """
         stmt = f"PRAGMA table_info('{table_name}')"
