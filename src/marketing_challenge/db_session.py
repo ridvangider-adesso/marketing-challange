@@ -1,9 +1,7 @@
-import os
 import logging
 from pathlib import Path
 import sqlite3
 
-import constants
 
 logger = logging.getLogger(__name__)
 

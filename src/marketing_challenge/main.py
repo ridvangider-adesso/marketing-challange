@@ -1,8 +1,8 @@
 import logging
 import pkgutil
-from base_pipeline import Pipeline
-from db_session import DBSession
-import constants
+from marketing_challenge.base_pipeline import Pipeline
+from marketing_challenge.db_session import DBSession
+import marketing_challenge.constants as constants
 import utils
 
 def find_pipelines() -> list[Pipeline]:

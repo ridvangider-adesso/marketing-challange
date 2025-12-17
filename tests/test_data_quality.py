@@ -1,7 +1,7 @@
 import pytest
 from pathlib import Path
-from db_session import DBSession
-import data_quality as dq
+from marketing_challenge.db_session import DBSession
+import marketing_challenge.data_quality as dq
 
 @pytest.fixture(scope="module")
 def session(db_path: Path) -> DBSession:

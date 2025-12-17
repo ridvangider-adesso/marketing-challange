@@ -1,6 +1,6 @@
 from typing import Any
-from base_pipeline import Pipeline
-import data_quality as dq
+from marketing_challenge.base_pipeline import Pipeline
+import marketing_challenge.data_quality as dq
 
 OUTPUT_TBL = "revenue"
 

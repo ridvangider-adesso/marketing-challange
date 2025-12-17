@@ -1,5 +1,5 @@
 import json
-import constants
+import marketing_challenge.constants as constants
 
 def read_config(config_path: constants.Path = constants.DEFAULT_CONFIG_PATH) -> dict:
     """

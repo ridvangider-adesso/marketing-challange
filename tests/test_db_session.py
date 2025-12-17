@@ -1,7 +1,7 @@
 from pathlib import Path
 import pytest
 
-from db_session import DBSession, get_db_location
+from marketing_challenge.db_session import DBSession
 
 def test_db_ession(db_path: str | Path):
     session = DBSession(db_path)

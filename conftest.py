@@ -1,11 +1,11 @@
 import pytest
 from pathlib import Path
-import utils
+import marketing_challenge.utils as utils
 
 @pytest.fixture(scope="session")
-def get_config() -> dict:
-    config = utils.read_config()
-    return config
+def config() -> dict:
+    _config = utils.read_config()
+    return _config
 
 @pytest.fixture(scope="session")
 def db_path(config: dict) -> Path:

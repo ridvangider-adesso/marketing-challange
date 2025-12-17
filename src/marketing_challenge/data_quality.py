@@ -1,5 +1,5 @@
 from typing import Any
-from db_session import DBSession
+from marketing_challenge.db_session import DBSession
 
 def null_count(session: DBSession, table_name: str, columns: list[str]) -> int | float:
     """
