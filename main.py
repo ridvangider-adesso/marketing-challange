@@ -1,7 +1,9 @@
 import logging
 import pkgutil
 from base_pipeline import Pipeline
-from db_session import DBSession, get_db_location
+from db_session import DBSession
+import constants
+import utils
 
 def find_pipelines() -> list[Pipeline]:
     """
@@ -21,8 +23,11 @@ def find_pipelines() -> list[Pipeline]:
     return pipelines_list
 
 def main():
-    logger = logging.getLogger(__name__)
-    db_path = get_db_location()
+    config = utils.read_config()
+    db_path = config.get("db_path", constants.DEFAULT_DB_PATH)
+    log_level = config.get("logging", constants.DEFAULT_LOG_LEVEL)
+    logging.getLogger().setLevel(log_level)
+    
     session = DBSession(db_path)
 
     pipelines = list(find_pipelines())

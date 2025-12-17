@@ -7,23 +7,6 @@ import constants
 
 logger = logging.getLogger(__name__)
 
-def get_db_location() -> Path:
-    """
-    Get the path for database file from the environment variables. 
-    If the environment variable is not set, fallback to the default path
-    
-    :return: Path to the database file
-    :rtype: Path
-    """
-    var_name = constants.DB_ENV_VAR
-    if var_name not in os.environ.keys():
-        logger.info(f"Environment variable {var_name} was not set. Using the default path")
-        path = constants.DEFAULT_DB_PATH
-    else:
-        path = os.environ[var_name]
-
-    return Path(path)
-
 class DBSession:
     def __init__(self, file_path: str | Path, auto_commit: bool = True) -> sqlite3.Cursor:
         """
