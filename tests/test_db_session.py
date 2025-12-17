@@ -3,13 +3,6 @@ import pytest
 
 from db_session import DBSession, get_db_location
 
-
-
-@pytest.fixture(scope="session")
-def db_path() -> Path:
-    return get_db_location()
-
-
 def test_db_ession(db_path: str | Path):
     session = DBSession(db_path)
     
@@ -23,7 +16,7 @@ def test_db_ession(db_path: str | Path):
     assert len(results) == 1
     assert results[0][0] == test_val
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def session(db_path: Path) -> DBSession:
     return DBSession(db_path)
 
