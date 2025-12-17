@@ -25,7 +25,7 @@ def get_db_location() -> Path:
     return Path(path)
 
 class DBSession:
-    def __init__(self, file_path: str | Path) -> sqlite3.Cursor:
+    def __init__(self, file_path: str | Path, auto_commit: bool = False) -> sqlite3.Cursor:
         """
         Open a SQLite connection to a db (specified by `file_path`) and return a cursor
         
@@ -40,7 +40,7 @@ class DBSession:
         if not file_path.exists():
             raise RuntimeError("Could not find SQLite DB file.")
         
-        conn = sqlite3.connect(file_path)
+        conn = sqlite3.connect(file_path, autocommit=auto_commit)
         logger.debug(f"Connected to the database at {file_path}")
         self.cursor = conn.cursor()
 
