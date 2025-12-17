@@ -35,3 +35,30 @@ def test_get_table_columns(session: DBSession):
 
     assert len(results) == 4
     assert results == expected
+
+def test_create_table(session: DBSession):
+    table_name = "test_create_table"
+    columns = [("id", "INTEGER"), ("name", "TEXT")]
+
+    session.create_table(table_name, columns)
+    assert session.check_table_exists(table_name)
+
+    results = session.get_table_columns(table_name)
+    expected = [
+        (0, 'id', 'INTEGER', 0, None, 0),
+        (1, 'name', 'TEXT', 0, None, 0),
+    ]
+
+    assert len(results) == 2
+    assert results == expected
+
+def test_drop_table(session: DBSession):
+    table_name = "test_drop_table"
+    columns = [("id", "INTEGER"), ("name", "TEXT")]
+
+    session.create_table(table_name, columns)
+    assert session.check_table_exists(table_name)
+
+    session.drop_table(table_name)
+
+    assert not session.check_table_exists(table_name)

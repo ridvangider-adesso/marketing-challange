@@ -25,7 +25,7 @@ def get_db_location() -> Path:
     return Path(path)
 
 class DBSession:
-    def __init__(self, file_path: str | Path, auto_commit: bool = False) -> sqlite3.Cursor:
+    def __init__(self, file_path: str | Path, auto_commit: bool = True) -> sqlite3.Cursor:
         """
         Open a SQLite connection to a db (specified by `file_path`) and return a cursor
         
@@ -74,3 +74,28 @@ class DBSession:
         results = self.cursor.fetchall()
 
         return results
+    
+    def create_table(self, table_name: str, columns: list[tuple[str, str]]):
+        """
+        Create a table with the given name and columns
+        
+        :param table_name: Name of the table to be created
+        :type table_name: str
+        :param columns: List of tuples representing the columns of the table
+        :type columns: list[tuple[str, str]]
+        """
+        cols_stmt = ",\n".join([f"{col_name} {col_type}" for col_name, col_type in columns])
+        create_stmt = f"CREATE TABLE {table_name} (\n{cols_stmt}\n)"
+        self.cursor.execute(create_stmt)
+        logger.debug(f"Created table {table_name} with columns {columns}")
+
+    def drop_table(self, table_name: str):
+        """
+        Drop a table with the given name
+        
+        :param table_name: Name of the table to be dropped
+        :type table_name: str
+        """
+        drop_stmt = f"DROP TABLE IF EXISTS {table_name}"
+        self.cursor.execute(drop_stmt)
+        logger.debug(f"Dropped table {table_name} if it existed")
