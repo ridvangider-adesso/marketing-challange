@@ -24,3 +24,14 @@ class Pipeline(ABC):
         Runs the pipeline
         """
         pass
+
+    def data_quality_check(self) -> list[tuple[bool, str | None]]:
+        """
+        Run data quality checks.
+        First item in the tuple represent test success, 
+        and the second item represent the error message if the test fails
+        
+        :return: Result for each data quality check. 
+        :rtype: list[tuple[bool, str | None]]
+        """
+        pass
