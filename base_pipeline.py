@@ -1,5 +1,7 @@
 from abc import ABC
-from sqlite3 import Cursor
+import logging
+
+from db_session import DBSession
 
 class Pipeline(ABC):
     """
@@ -11,8 +13,11 @@ class Pipeline(ABC):
     consumes: list[str]
     produces: list[str]
 
-    def __init__(self, db_cursor: Cursor):
-        self.cursor = db_cursor
+    def __init__(self, session: DBSession):
+        self.session = session
+
+    def set_logger(self):
+        self.logger = logging.getLogger(self.name)
 
     def run(self):
         """
