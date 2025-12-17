@@ -1,3 +1,7 @@
+"""
+Run end-to-end tests for the pipelines.
+"""
+
 import pytest
 from db_session import DBSession
 from pipelines.revenue import Revenue
