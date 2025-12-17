@@ -45,3 +45,21 @@ def get_cursor(file_path: str | Path) -> sqlite3.Cursor:
     cursor = conn.cursor()
 
     return cursor
+
+def check_table_exists(cur: sqlite3.Cursor, table: str) -> bool:
+    """
+    Check if a table exists in the SQLite db
+    
+    :param cur: Cursor to the SQLite DB
+    :type cur: sqlite3.Cursor
+    :param table: Name of the table to be checked
+    :type table: str
+    :return: True if table exists. False, otherwise
+    :rtype: bool
+    """
+    stmt = "SELECT name FROM sqlite_schema where type = 'table'and name = ?"
+    params = (table, )
+    cur.execute(stmt, params)
+    results = cur.fetchall()
+
+    return len(results) == 1 and str(results[0][0]).upper() == table.upper()
