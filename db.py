@@ -46,20 +46,37 @@ def get_cursor(file_path: str | Path) -> sqlite3.Cursor:
 
     return cursor
 
-def check_table_exists(cur: sqlite3.Cursor, table: str) -> bool:
+def check_table_exists(cursor: sqlite3.Cursor, table_name: str) -> bool:
     """
     Check if a table exists in the SQLite db
     
-    :param cur: Cursor to the SQLite DB
-    :type cur: sqlite3.Cursor
-    :param table: Name of the table to be checked
-    :type table: str
+    :param cursor: Cursor to the SQLite DB
+    :type cursor: sqlite3.Cursor
+    :param tatable_name: Name of the table to be checked
+    :type table_name: str
     :return: True if table exists. False, otherwise
     :rtype: bool
     """
     stmt = "SELECT name FROM sqlite_schema where type = 'table'and name = ?"
-    params = (table, )
-    cur.execute(stmt, params)
-    results = cur.fetchall()
+    params = (table_name, )
+    cursor.execute(stmt, params)
+    results = cursor.fetchall()
 
-    return len(results) == 1 and str(results[0][0]).upper() == table.upper()
+    return len(results) == 1 and str(results[0][0]).upper() == table_name.upper()
+
+def get_table_columns(cursor: sqlite3.Cursor, table_name: str) -> list[tuple]:
+    """
+    Get the schema of a table
+    
+    :param cursor: Cursor to the SQLite DB
+    :type cur: sqlite3.Cursor
+    :param table_name: Name of the table to be checked
+    :type table_name: str
+    :return: Description
+    :rtype: list[tuple]
+    """
+    stmt = f"PRAGMA table_info('{table_name}')"
+    cursor.execute(stmt)
+    results = cursor.fetchall()
+
+    return results

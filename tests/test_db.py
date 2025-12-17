@@ -31,3 +31,15 @@ def cursor(db_path: Path) -> Cursor:
 def test_check_table_exists(cursor: Cursor):
     assert db.check_table_exists(cursor, "product")
     assert db.check_table_exists(cursor, "sales")
+
+def test_get_table_columns(cursor: Cursor):
+    results = db.get_table_columns(cursor, "product")
+    expected = [
+        (0, 'sku_id', 'INTEGER', 0, None, 0),
+        (1, 'sku_description', 'TEXT', 0, None, 0),
+        (2, 'price', 'REAL', 0, None, 0),
+        (3, 'insert_timestamp_utc', 'TEXT', 0, None, 0),
+    ]
+
+    assert len(results) == 4
+    assert results == expected
