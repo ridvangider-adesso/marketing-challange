@@ -1,4 +1,5 @@
 from base_pipeline import Pipeline
+import data_quality as dq
 
 OUTPUT_TBL = "revenue"
 
@@ -23,7 +24,7 @@ class Revenue(Pipeline):
     revenue REAL
     )"""
             self.session.cursor.execute(create_stmt)
-             
+
         delete_stmt = "DELETE FROM revenue"
         self.session.cursor.execute(delete_stmt)
 
@@ -47,3 +48,24 @@ from agg a
 left join product p on a.sku_id = p.sku_id 
 """
         self.session.cursor.execute(query)
+
+    def data_quality_check(self):
+        results = []
+
+        table_exists = self.session.check_table_exists(OUTPUT_TBL)
+        if not table_exists:
+            results.append((False, f"Table {OUTPUT_TBL} does not exist"))
+        
+        row_count = dq.row_count(self.session, OUTPUT_TBL)
+        if row_count == 0:
+            results.append((False, f"Table {OUTPUT_TBL} is empty"))
+
+        sku_id_nulls = dq.null_count(self.session, OUTPUT_TBL, ["sku_id"])
+        if sku_id_nulls > 0:
+            results.append((False, f"Table {OUTPUT_TBL} has {sku_id_nulls} nulls in sku_id column"))
+
+        date_id_nulls = dq.null_count(self.session, OUTPUT_TBL, ["date_id"])
+        if date_id_nulls > 0:
+            results.append((False, f"Table {OUTPUT_TBL} has {date_id_nulls} nulls in date_id column"))
+
+        return results
