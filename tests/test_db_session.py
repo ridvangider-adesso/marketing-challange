@@ -52,6 +52,8 @@ def test_create_table(session: DBSession):
     assert len(results) == 2
     assert results == expected
 
+    session.cursor.execute(f"DROP TABLE {table_name}")
+
 def test_drop_table(session: DBSession):
     table_name = "test_drop_table"
     columns = [("id", "INTEGER"), ("name", "TEXT")]
