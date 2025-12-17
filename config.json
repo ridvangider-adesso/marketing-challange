@@ -1,0 +1,4 @@
+{
+    "logging": "INFO",
+    "db_path": "./data/product_sales.db"
+}
