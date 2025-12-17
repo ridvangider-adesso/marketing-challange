@@ -38,30 +38,44 @@ class Pipeline(ABC):
         """
         pass
 
-    def execute_end2end(self) -> dict[str, Any]:
+    def execute_end2end(self):
         """
         Execute the pipeline end-to-end: run the pipeline and then run data quality checks
         """
         if not self.logger:
             self.set_logger()
 
+        self.logger.info(f"Starting pipeline: {self.name}")
+
+        self.logger.debug(f"Checking input tables for pipeline")
         for input in self.consumes:
             table_exists = self.session.check_table_exists(input)
             if not table_exists:
                 raise RuntimeError(f"Input table {input} does not exist")
 
+        self.logger.debug(f"Making sure output tables exist")
         for output, columns in self.produces.items():
             table_exists = self.session.check_table_exists(output)
             if not table_exists:
                 self.logger.info(f"Output table {output} does not exist, creating it")
                 self.session.create_table(output, columns)
 
+        self.logger.debug(f"Running the data transformation")
         self.run()
+
+        self.logger.debug(f"Running data quality checks")
         dq_results = self.data_quality_check()
+        dq_fail = False
         for check, result in dq_results.items():
             if not result["success"]:
                 self.logger.error(f"Data quality check '{check}' failed: {result['details']}")
+                dq_fail = True
             else:
-                self.logger.info(f"Data quality check '{check}' passed")
+                self.logger.debug(f"Data quality check '{check}' passed")
 
-        return dq_results
+        if dq_fail:
+            self.logger.error(f"Pipeline {self.name} failed data quality checks")
+        else:
+            self.logger.info(f"Pipeline {self.name} passed all data quality checks")
+        
+        self.logger.info(f"Finished pipeline")

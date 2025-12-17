@@ -28,11 +28,7 @@ def main():
     pipelines = list(find_pipelines())
     for pipeline_cls in pipelines:
         pl = pipeline_cls(session)
-        logger.info(f"Executing [{pl.name}]")
-        results = pl.execute_end2end()
-        logger.info(f"Results")
-        for check, result in results.items():
-            logger.info(f"  {check}: {result}")
+        pl.execute_end2end()
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
