@@ -1,6 +1,5 @@
 from pathlib import Path
 import pytest
-from sqlite3 import Cursor
 
 from db_session import DBSession, get_db_location
 
