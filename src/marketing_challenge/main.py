@@ -3,18 +3,18 @@ import pkgutil
 from marketing_challenge.base_pipeline import Pipeline
 from marketing_challenge.db_session import DBSession
 import marketing_challenge.constants as constants
-import utils
+import marketing_challenge.utils as utils
 
 def find_pipelines() -> list[Pipeline]:
     """
     Discover and return all Pipeline subclasses in the pipelines package.
     """
-    import pipelines
+    import marketing_challenge.pipelines as pipelines
 
     pipelines_list = []
 
     for _, module_name, _ in pkgutil.iter_modules(pipelines.__path__):
-        module = __import__(f"pipelines.{module_name}", fromlist=[""])
+        module = __import__(f"marketing_challenge.pipelines.{module_name}", fromlist=[""])
         for attr_name in dir(module):
             attr = getattr(module, attr_name)
             if isinstance(attr, type) and issubclass(attr, Pipeline) and attr is not Pipeline:
