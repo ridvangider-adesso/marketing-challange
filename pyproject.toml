@@ -1,7 +1,7 @@
 [project]
 name = "marketing_challenge"
 version = "0.1.0"
-description = "Add your description here"
+description = "A Python ETL pipeline framework for creating revenue tables from sales and product data with built-in data quality checks"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
